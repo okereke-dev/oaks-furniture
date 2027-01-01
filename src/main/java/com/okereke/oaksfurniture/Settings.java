@@ -29,7 +29,9 @@ public record Settings(double nearestRadius, int collisionRetryTicks, int maxPer
                 keys.addAll(section.getDefaultSection().getKeys(false));
             }
             for (String key : keys) {
-                messages.put(key, section.getString(key, ""));
+                // Passing a fallback here would hide the default text.
+                String text = section.getString(key);
+                messages.put(key, text == null ? "" : text);
             }
         }
         if (!problems.isEmpty()) {
