@@ -1,0 +1,19 @@
+name: OaksFurniture
+version: 0.1.0
+main: com.okereke.oaksfurniture.OaksFurniturePlugin
+api-version: '26.3'
+description: Furniture for Friendly Oaks, placed by hand or by command.
+authors: [okereke]
+softdepend: [FriendlyOaksClaims]
+commands:
+  furniture:
+    description: Manage furniture.
+    usage: /furniture <give|place|rotate|remove|variant|info|list|reload>
+    permission: oaksfurniture.admin
+permissions:
+  oaksfurniture.admin:
+    description: Use /furniture, place server pieces and manage every piece.
+    default: op
+  oaksfurniture.place:
+    description: Place, turn and pick up player furniture.
+    default: true

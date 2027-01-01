@@ -1,0 +1,39 @@
+# Our furniture catalog. Apply changes with /furniture reload.
+#
+# Positions are blocks counted from the block where the piece stands: [x, y, z].
+# They describe the piece facing south and turn with it.
+#
+# placement      staff: only our team places it. players: anyone with its item can.
+# item           what the piece looks like in the inventory.
+# display        the model in the world. "offset" starts at the bottom centre of the block.
+# space          boxes that must be free to place it. Snow on the ground is fine.
+# collision      boxes that become solid. They must be inside "space".
+# lights         light blocks. They must be inside "space" and outside "collision".
+# rotation-steps 1, 4, 8 or 16 directions. 8 and 16 only for pieces one block wide.
+# variants       name: item model. The looks /furniture variant can switch between.
+furniture:
+  plaza_lamp:
+    name: "Plaza Lamp"
+    placement: staff
+    item:
+      material: paper
+      model: friendlyoaks:plaza_lamp/normal
+    display:
+      offset: [0, 2.5, 0]
+      translation: [0, 0.21875, 0]
+      scale: [2, 2, 2]
+      model-yaw: 180
+      view-range: 4
+      brightness: {sky: 15, block: 5}
+    space:
+      - {from: [0, 0, 0], to: [0, 5, 0]}
+    collision:
+      - {from: [0, 0, 0], to: [0, 3, 0]}
+    lights:
+      - {at: [0, 4, 0], level: 15}
+    rotation-steps: 8
+    default-variant: normal
+    variants:
+      normal: friendlyoaks:plaza_lamp/normal
+      winter: friendlyoaks:plaza_lamp/winter
+      christmas: friendlyoaks:plaza_lamp/christmas
