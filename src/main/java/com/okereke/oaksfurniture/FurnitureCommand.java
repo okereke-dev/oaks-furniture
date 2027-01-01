@@ -5,7 +5,6 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.logging.Level;
 import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.command.Command;
@@ -153,12 +152,16 @@ final class FurnitureCommand implements TabExecutor {
             }
         }
         float yaw = OaksFurniturePlugin.facing(player, type);
-        String key = switch (service.place(type, player.getLocation().getBlock(), yaw, null, variant)) {
-            case DONE -> "placed";
-            case WAITING -> "placed-waiting";
-            default -> "no-space";
-        };
-        messages.send(player, key, "piece", type.name());
+        try {
+            String key = switch (service.place(type, player.getLocation().getBlock(), yaw, null, variant)) {
+                case DONE -> "placed";
+                case WAITING -> "placed-waiting";
+                default -> "no-space";
+            };
+            messages.send(player, key, "piece", type.name());
+        } catch (IOException e) {
+            plugin.reportSaveFailure(player, e);
+        }
     }
 
     private void rotate(CommandSender sender, String[] args) {
@@ -208,8 +211,12 @@ final class FurnitureCommand implements TabExecutor {
             Player player = player(sender);
             Piece piece = player == null ? null : nearest(player, type.id());
             if (piece != null) {
-                service.setVariant(piece, variant);
-                messages.send(sender, "variant-nearest", "piece", type.name(), "variant", variant);
+                try {
+                    service.setVariant(piece, variant);
+                    messages.send(sender, "variant-nearest", "piece", type.name(), "variant", variant);
+                } catch (IOException e) {
+                    plugin.reportSaveFailure(sender, e);
+                }
             }
             return;
         }
@@ -217,8 +224,7 @@ final class FurnitureCommand implements TabExecutor {
             service.setVariantForAll(type, variant);
             messages.send(sender, "variant-all", "piece", type.name(), "variant", variant);
         } catch (IOException e) {
-            plugin.getLogger().log(Level.SEVERE, "Could not save state.yml", e);
-            messages.send(sender, "save-failed");
+            plugin.reportSaveFailure(sender, e);
         }
     }
 

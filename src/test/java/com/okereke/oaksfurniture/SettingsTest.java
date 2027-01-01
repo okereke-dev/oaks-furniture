@@ -58,7 +58,7 @@ class SettingsTest {
 
     @Test
     void everyMessageTheCodeSendsExists() throws IOException, InvalidConfigException {
-        Set<String> sent = new TreeSet<>(Set.of("rotated", "cannot-rotate", "no-space-rotate"));
+        Set<String> sent = new TreeSet<>(Set.of("rotated", "cannot-rotate", "no-space-rotate", "not-turned"));
         try (var files = Files.walk(Path.of("src/main/java"))) {
             for (Path file : files.filter(path -> path.toString().endsWith(".java")).toList()) {
                 Matcher call = Pattern.compile("send\\(\\s*[^,\";]+,\\s*\"([a-z-]+)\"").matcher(Files.readString(file));

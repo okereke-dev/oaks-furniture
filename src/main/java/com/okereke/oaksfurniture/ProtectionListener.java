@@ -6,6 +6,7 @@ import org.bukkit.block.BlockFace;
 import org.bukkit.block.BlockState;
 import org.bukkit.block.Crafter;
 import org.bukkit.entity.Entity;
+import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
@@ -58,9 +59,8 @@ final class ProtectionListener implements Listener {
             service.untrack(event.getEntity().getUniqueId());
             return;
         }
-        Piece piece = service.takeDeleted(event.getEntity().getUniqueId());
-        if (piece != null) {
-            plugin.nextTick(() -> service.clearBlocks(piece));
+        if (service.queueDeleted(event.getEntity().getUniqueId())) {
+            plugin.nextTick(service::clearDeleted);
         }
     }
 
@@ -68,9 +68,18 @@ final class ProtectionListener implements Listener {
 
     @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
     public void onBreak(BlockBreakEvent event) {
-        if (service.isProtected(event.getBlock())) {
-            event.setCancelled(true);
-            messages.send(event.getPlayer(), "protected");
+        if (!service.isFurnitureBlock(event.getBlock())) {
+            return;
+        }
+        event.setCancelled(true);
+        Player player = event.getPlayer();
+        Piece piece = service.at(event.getBlock());
+        if (player.hasPermission(OaksFurniturePlugin.ADMIN)) {
+            messages.send(player, "protected");
+        } else if (piece != null && piece.owner != null) {
+            messages.send(player, "protected-player");
+        } else {
+            messages.send(player, "protected-server");
         }
     }
 

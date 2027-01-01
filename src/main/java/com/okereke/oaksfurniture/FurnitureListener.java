@@ -1,5 +1,6 @@
 package com.okereke.oaksfurniture;
 
+import java.io.IOException;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -119,13 +120,18 @@ final class FurnitureListener implements Listener {
         if (!server && !withinLimit(player, base)) {
             return;
         }
-        switch (service.place(type, base, yaw, server ? null : player.getUniqueId(), null)) {
-            case DONE -> messages.send(player, "placed", "piece", type.name());
-            case WAITING -> messages.send(player, "placed-waiting", "piece", type.name());
-            default -> {
-                messages.send(player, "no-space", "piece", type.name());
-                return;
+        try {
+            switch (service.place(type, base, yaw, server ? null : player.getUniqueId(), null)) {
+                case DONE -> messages.send(player, "placed", "piece", type.name());
+                case WAITING -> messages.send(player, "placed-waiting", "piece", type.name());
+                default -> {
+                    messages.send(player, "no-space", "piece", type.name());
+                    return;
+                }
             }
+        } catch (IOException e) {
+            plugin.reportSaveFailure(player, e);
+            return;
         }
         if (player.getGameMode() != GameMode.CREATIVE) {
             ItemStack held = player.getInventory().getItemInMainHand();

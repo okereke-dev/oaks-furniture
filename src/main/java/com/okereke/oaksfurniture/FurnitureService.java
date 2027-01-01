@@ -1,6 +1,7 @@
 package com.okereke.oaksfurniture;
 
 import java.io.IOException;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
@@ -8,6 +9,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Queue;
 import java.util.Set;
 import java.util.UUID;
 import java.util.logging.Logger;
@@ -31,7 +33,7 @@ import org.joml.Vector3f;
 
 /** Places, turns and removes pieces, and owns the blocks they use. Main thread only. */
 final class FurnitureService {
-    enum Result { DONE, WAITING, NO_SPACE, CANNOT_ROTATE, RETIRED }
+    enum Result { DONE, WAITING, NO_SPACE, CANNOT_ROTATE, NOT_TURNED, RETIRED }
 
     /** Writes the global variant choices to disk. */
     interface StateStore {
@@ -45,6 +47,7 @@ final class FurnitureService {
     private final VariantState state;
     private final StateStore store;
     private final Map<UUID, Piece> loaded = new HashMap<>();
+    private final Queue<Piece> deleted = new ArrayDeque<>();
     private final Map<BlockKey, UUID> index = new HashMap<>();
     private final Set<UUID> waiting = new HashSet<>();
     private Map<String, FurnitureType> catalog = Map.of();
@@ -93,6 +96,18 @@ final class FurnitureService {
         }
     }
 
+    /** Remembers a piece whose entity was deleted, until {@link #clearDeleted()} removes its blocks. */
+    boolean queueDeleted(UUID id) {
+        Piece piece = takeDeleted(id);
+        return piece != null && deleted.add(piece);
+    }
+
+    void clearDeleted() {
+        for (Piece piece; (piece = deleted.poll()) != null; ) {
+            clearBlocks(piece);
+        }
+    }
+
     /** Stops tracking a piece whose entity was deleted, keeping its blocks until they are cleared. */
     Piece takeDeleted(UUID id) {
         waiting.remove(id);
@@ -122,6 +137,11 @@ final class FurnitureService {
 
     boolean isProtected(Block block) {
         return index.containsKey(BlockKey.of(block));
+    }
+
+    /** Whether the block itself belongs to a piece, and not only the space it is in. */
+    boolean isFurnitureBlock(Block block) {
+        return isProtected(block) && (block.getType() == Material.BARRIER || block.getType() == Material.LIGHT);
     }
 
     Piece nearest(Location from, double radius, String typeId) {
@@ -156,13 +176,16 @@ final class FurnitureService {
         return result;
     }
 
-    Result place(FurnitureType type, Block base, float yaw, UUID owner, String variant) {
+    Result place(FurnitureType type, Block base, float yaw, UUID owner, String variant) throws IOException {
         Cell origin = new Cell(base.getX(), base.getY(), base.getZ());
         World world = base.getWorld();
         if (!fits(type, world, origin, yaw, null)) {
             return Result.NO_SPACE;
         }
         long order = variant == null ? 0 : state.next(System.currentTimeMillis());
+        if (variant != null) {
+            store.save(state);
+        }
         List<StoredCell> cells = newCells(type, yaw);
         ItemDisplay display = world.spawn(position(type, world, origin, yaw), ItemDisplay.class,
                 created -> {
@@ -194,14 +217,18 @@ final class FurnitureService {
         float yaw = nextYaw(piece, type, steps);
         List<StoredCell> turned = newCells(type, yaw);
         if (sameBlocks(type, piece.cells, piece.yaw(), turned, yaw)) {
-            piece.entity.teleport(position(type, piece.world(), piece.origin, yaw));
+            if (!piece.entity.teleport(position(type, piece.world(), piece.origin, yaw))) {
+                return Result.NOT_TURNED;
+            }
             return piece.hasPending() ? Result.WAITING : Result.DONE;
         }
         if (!fits(type, piece.world(), piece.origin, yaw, piece.id())) {
             return Result.NO_SPACE;
         }
+        if (!piece.entity.teleport(position(type, piece.world(), piece.origin, yaw))) {
+            return Result.NOT_TURNED;
+        }
         clearBlocks(piece);
-        piece.entity.teleport(position(type, piece.world(), piece.origin, yaw));
         piece.cells = List.copyOf(turned);
         piece.save();
         claimBlocks(piece);
@@ -449,9 +476,11 @@ final class FurnitureService {
                 .forEach(this::refresh);
     }
 
-    void setVariant(Piece piece, String variant) {
+    void setVariant(Piece piece, String variant) throws IOException {
+        long order = state.next(System.currentTimeMillis());
+        store.save(state);
         piece.variant = variant;
-        piece.variantOrder = state.next(System.currentTimeMillis());
+        piece.variantOrder = order;
         piece.save();
         refresh(piece);
     }

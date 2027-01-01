@@ -16,6 +16,7 @@ import java.util.logging.Level;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.World;
+import org.bukkit.command.CommandSender;
 import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
@@ -148,6 +149,18 @@ public final class OaksFurniturePlugin extends JavaPlugin {
                 StandardCopyOption.REPLACE_EXISTING);
     }
 
+    @Override
+    public void onDisable() {
+        if (service != null) {
+            service.clearDeleted();
+        }
+    }
+
+    void reportSaveFailure(CommandSender sender, IOException error) {
+        getLogger().log(Level.SEVERE, "Could not save state.yml", error);
+        messages.send(sender, "save-failed");
+    }
+
     void nextTick(Runnable action) {
         if (isEnabled()) {
             Bukkit.getScheduler().runTask(this, action);
@@ -172,6 +185,7 @@ public final class OaksFurniturePlugin extends JavaPlugin {
             case DONE, WAITING -> "rotated";
             case NO_SPACE -> "no-space-rotate";
             case CANNOT_ROTATE -> "cannot-rotate";
+            case NOT_TURNED -> "not-turned";
             case RETIRED -> "retired";
         };
         messages.send(player, key, "piece", type == null ? piece.typeId : type.name());
