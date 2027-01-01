@@ -42,7 +42,7 @@ public final class CatalogParser {
         Map<String, FurnitureType> types = new LinkedHashMap<>();
         ConfigurationSection all = root.getConfigurationSection("furniture");
         if (all == null) {
-            throw new InvalidConfigException(List.of("furniture.yml has no \"furniture\" section"));
+            throw new InvalidConfigException(List.of("there is no \"furniture\" section"));
         }
         for (String id : all.getKeys(false)) {
             path = id;

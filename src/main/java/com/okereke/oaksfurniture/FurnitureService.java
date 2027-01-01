@@ -193,7 +193,7 @@ final class FurnitureService {
         }
         float yaw = nextYaw(piece, type, steps);
         List<StoredCell> turned = newCells(type, yaw);
-        if (positions(turned).equals(positions(piece.cells))) {
+        if (sameBlocks(type, piece.cells, piece.yaw(), turned, yaw)) {
             piece.entity.teleport(position(type, piece.world(), piece.origin, yaw));
             return piece.hasPending() ? Result.WAITING : Result.DONE;
         }
@@ -246,13 +246,30 @@ final class FurnitureService {
         return Material.AIR.createBlockData();
     }
 
-    private static Set<Cell> positions(List<StoredCell> cells) {
+    /** Whether turning leaves every collision block and every light, with its level, where it was. */
+    static boolean sameBlocks(FurnitureType type, List<StoredCell> now, float yaw, List<StoredCell> turned, float newYaw) {
+        return positions(now, false).equals(positions(turned, false))
+                && positions(now, true).equals(positions(turned, true))
+                && levels(type, yaw).equals(levels(type, newYaw));
+    }
+
+    private static Set<Cell> positions(List<StoredCell> cells, boolean lights) {
         Set<Cell> result = new HashSet<>();
-        cells.forEach(cell -> result.add(cell.cell()));
+        for (StoredCell cell : cells) {
+            if (lights == (cell.kind() == StoredCell.Kind.LIGHT)) {
+                result.add(cell.cell());
+            }
+        }
         return result;
     }
 
-    private static List<StoredCell> newCells(FurnitureType type, float yaw) {
+    private static Map<Cell, Integer> levels(FurnitureType type, float yaw) {
+        Map<Cell, Integer> result = new HashMap<>();
+        type.lights().forEach(light -> result.put(light.at().rotate(Rotation.quarters(yaw)), light.level()));
+        return result;
+    }
+
+    static List<StoredCell> newCells(FurnitureType type, float yaw) {
         int quarters = Rotation.quarters(yaw);
         List<StoredCell> cells = new ArrayList<>();
         type.collision().forEach(cell ->

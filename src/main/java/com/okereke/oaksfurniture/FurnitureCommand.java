@@ -44,14 +44,23 @@ final class FurnitureCommand implements TabExecutor {
             case "info" -> info(sender);
             case "list" -> list(sender);
             case "reload" -> reload(sender);
-            default -> messages.send(sender, "usage");
+            default -> usage(sender, "");
         }
         return true;
     }
 
+    private void usage(CommandSender sender, String action) {
+        messages.send(sender, "usage", "input", switch (action.toLowerCase(Locale.ROOT)) {
+            case "give" -> "/furniture give <piece> [player] [amount]";
+            case "place" -> "/furniture place <piece> [variant]";
+            case "variant" -> "/furniture variant <piece> <variant> [all|nearest]";
+            default -> "/furniture <give|place|rotate|remove|variant|info|list|reload>";
+        });
+    }
+
     private FurnitureType type(CommandSender sender, String[] args) {
         if (args.length < 2) {
-            messages.send(sender, "usage");
+            usage(sender, args[0]);
             return null;
         }
         FurnitureType type = service.catalog().get(args[1].toLowerCase(Locale.ROOT));
@@ -105,7 +114,7 @@ final class FurnitureCommand implements TabExecutor {
         } catch (NumberFormatException e) {
             // Reported below, like a number out of range.
         }
-        messages.send(sender, "bad-number");
+        messages.send(sender, "bad-number", "input", input);
         return null;
     }
 
@@ -117,7 +126,7 @@ final class FurnitureCommand implements TabExecutor {
         Player target = args.length > 2 ? Bukkit.getPlayerExact(args[2]) : player(sender);
         if (target == null) {
             if (args.length > 2) {
-                messages.send(sender, "unknown-player");
+                messages.send(sender, "unknown-player", "input", args[2]);
             }
             return;
         }
@@ -188,7 +197,7 @@ final class FurnitureCommand implements TabExecutor {
         }
         String scope = args.length > 3 ? args[3].toLowerCase(Locale.ROOT) : "all";
         if (args.length < 3 || !List.of("all", "nearest").contains(scope)) {
-            messages.send(sender, "usage");
+            usage(sender, args[0]);
             return;
         }
         String variant = variantName(sender, type, args[2]);

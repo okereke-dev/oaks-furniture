@@ -2,8 +2,10 @@ package com.okereke.oaksfurniture;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import org.bukkit.configuration.ConfigurationSection;
 
 /** Values and messages from config.yml. */
@@ -19,9 +21,14 @@ public record Settings(double nearestRadius, int collisionRetryTicks, int maxPer
         Map<String, String> messages = new HashMap<>();
         ConfigurationSection section = root.getConfigurationSection("messages");
         if (section == null) {
-            problems.add("config.yml: messages must be a section");
+            problems.add("messages must be a section");
         } else {
-            for (String key : section.getKeys(false)) {
+            // getKeys skips the defaults, so a message missing from the owner's file needs them read apart.
+            Set<String> keys = new HashSet<>(section.getKeys(false));
+            if (section.getDefaultSection() != null) {
+                keys.addAll(section.getDefaultSection().getKeys(false));
+            }
+            for (String key : keys) {
                 messages.put(key, section.getString(key, ""));
             }
         }
@@ -35,7 +42,7 @@ public record Settings(double nearestRadius, int collisionRetryTicks, int maxPer
         if (root.get(key) instanceof Number number && number.doubleValue() >= min && number.doubleValue() <= max) {
             return number.doubleValue();
         }
-        problems.add("config.yml: " + key + " must be a number from " + min + " to " + max);
+        problems.add(key + " must be a number from " + min + " to " + max);
         return min;
     }
 }
