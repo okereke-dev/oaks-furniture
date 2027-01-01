@@ -75,8 +75,9 @@ final class Piece {
             try {
                 cells = StoredCell.decode(stored);
             } catch (IllegalArgumentException e) {
-                logger.warning("Furniture " + display.getUniqueId() + " has damaged block data: "
+                logger.warning("Furniture " + display.getUniqueId() + " has damaged block data; ignored: "
                         + e.getMessage());
+                return null;
             }
         }
         return new Piece(display, type, readOwner(data, display, logger),

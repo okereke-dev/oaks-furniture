@@ -1,16 +1,20 @@
 package com.okereke.oaksfurniture;
 
 import java.util.List;
+import org.bukkit.Material;
+import org.bukkit.Tag;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.bukkit.block.BlockState;
 import org.bukkit.block.Crafter;
+import org.bukkit.block.data.Directional;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockBreakEvent;
+import org.bukkit.event.block.BlockDispenseEvent;
 import org.bukkit.event.block.BlockFromToEvent;
 import org.bukkit.event.block.BlockMultiPlaceEvent;
 import org.bukkit.event.block.BlockPistonExtendEvent;
@@ -102,6 +106,22 @@ final class ProtectionListener implements Listener {
         if (service.isProtected(event.getBlock())) {
             event.setCancelled(true);
         }
+    }
+
+    /** Stops a dispenser from filling a cell that is still waiting for its collision block. */
+    @EventHandler(ignoreCancelled = true)
+    public void onDispense(BlockDispenseEvent event) {
+        Block source = event.getBlock();
+        if (source.getType() == Material.DISPENSER && fillsBlock(event.getItem().getType())
+                && source.getBlockData() instanceof Directional facing
+                && service.isProtected(source.getRelative(facing.getFacing()))) {
+            event.setCancelled(true);
+        }
+    }
+
+    private static boolean fillsBlock(Material item) {
+        return item.name().endsWith("BUCKET") || item == Material.FLINT_AND_STEEL
+                || Tag.SHULKER_BOXES.isTagged(item);
     }
 
     @EventHandler(ignoreCancelled = true)
