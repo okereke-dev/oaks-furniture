@@ -1,0 +1,49 @@
+# Apply changes with /furniture reload. No restart needed.
+
+# How far, in blocks, rotate, remove, info and "variant ... nearest" look for a piece.
+nearest-radius: 6
+
+# A piece only becomes solid once nobody stands inside it. This is the wait between tries.
+collision-retry-ticks: 20
+
+players:
+  # Most player pieces in one chunk. 0 removes the limit.
+  max-per-chunk: 24
+
+# MiniMessage format.
+messages:
+  placed: "<#8FBF5A><piece> placed."
+  placed-waiting: "<#8FBF5A><piece> placed. <#E8A33D>Its collision turns on once nobody stands inside it."
+  removed: "<#8FBF5A><piece> removed."
+  picked-up: "<#8FBF5A><piece> picked up."
+  rotated: "<#8FBF5A><piece> turned."
+  given: "<#8FBF5A>Gave <white><amount>x</white> <piece> to <white><player></white>."
+  no-space: "<#E8A33D>Nothing placed: <piece> needs more free space, and something is in the way."
+  no-space-rotate: "<#E8A33D>There is no room to turn <piece>."
+  cannot-rotate: "<#E8A33D><piece> cannot be turned."
+  not-turned: "<#E8A33D>This piece could not be turned. Try again."
+  no-build: "<#E8A33D>You cannot build here."
+  no-permission: "<#E8A33D>You cannot do that."
+  staff-only: "<#E8A33D>Only our team can place <piece>."
+  not-yours: "<#E8A33D>This furniture belongs to someone else."
+  chunk-limit: "<#E8A33D>This chunk already has <white><amount></white> pieces of furniture, the most we allow."
+  not-ready: "<#E8A33D>This area is still loading. Try again in a moment."
+  protected: "<#E8A33D>This is furniture. Use <white>/furniture remove</white>."
+  protected-player: "<#E8A33D>This is furniture. Its owner can pick it up by <white>sneaking and left-clicking</white> it with an empty hand."
+  protected-server: "<#E8A33D>This furniture is part of the server. Only our team can remove it."
+  retired: "<#E8A33D>This piece is no longer in our catalog."
+  none-near: "<#E8A33D>No furniture within <white><radius></white> blocks."
+  variant-all: "<#8FBF5A>Every <piece>: <white><variant></white>."
+  variant-nearest: "<#8FBF5A>Nearest <piece>: <white><variant></white>."
+  unknown-piece: "<#E8A33D>Unknown piece: <white><input></white>."
+  unknown-variant: "<#E8A33D><piece> has no variant called <white><input></white>."
+  unknown-player: "<#E8A33D>No online player called <white><input></white>."
+  bad-number: "<#E8A33D><white><input></white> is not a valid number."
+  players-only: "<#E8A33D>Run this command in the game."
+  usage: "<#E8A33D>Usage: <white><input></white>"
+  info: "<#8FBF5A><piece> <gray>(<id>)</gray> at <white><position></white>, variant <white><variant></white>, owner <white><owner></white>, collision <white><collision></white>."
+  list: "<gray>-</gray> <white><id></white> <gray>(<placement>)</gray> variants: <white><variant></white>, loaded: <white><amount></white>"
+  save-failed: "<#E8A33D>The change could not be saved. Check the console."
+  reloaded: "<#8FBF5A>Furniture reloaded: <white><amount></white> pieces in the catalog."
+  reload-failed: "<#E8A33D>Nothing changed. Fix these problems and reload again:"
+  reload-problem: "<gray>-</gray> <white><input></white>"
