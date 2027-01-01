@@ -15,8 +15,8 @@ public record Settings(double nearestRadius, int collisionRetryTicks, int maxPer
     public static Settings parse(ConfigurationSection root) throws InvalidConfigException {
         List<String> problems = new ArrayList<>();
         double radius = number(root, "nearest-radius", 1, 64, problems);
-        int retry = (int) number(root, "collision-retry-ticks", 1, 1200, problems);
-        int perChunk = (int) number(root, "players.max-per-chunk", 0, 10_000, problems);
+        int retry = whole(root, "collision-retry-ticks", 1, 1200, problems);
+        int perChunk = whole(root, "players.max-per-chunk", 0, 10_000, problems);
 
         Map<String, String> messages = new HashMap<>();
         ConfigurationSection section = root.getConfigurationSection("messages");
@@ -38,6 +38,15 @@ public record Settings(double nearestRadius, int collisionRetryTicks, int maxPer
             throw new InvalidConfigException(problems);
         }
         return new Settings(radius, retry, perChunk, Map.copyOf(messages));
+    }
+
+    private static int whole(ConfigurationSection root, String key, int min, int max, List<String> problems) {
+        if (root.get(key) instanceof Number number && number.doubleValue() == Math.rint(number.doubleValue())
+                && number.doubleValue() >= min && number.doubleValue() <= max) {
+            return number.intValue();
+        }
+        problems.add(key + " must be a whole number from " + min + " to " + max);
+        return min;
     }
 
     private static double number(ConfigurationSection root, String key, double min, double max, List<String> problems) {

@@ -15,5 +15,5 @@ permissions:
     description: Use /furniture, place server pieces and manage every piece.
     default: op
   oaksfurniture.place:
-    description: Place, turn and pick up player furniture.
+    description: Place player furniture.
     default: true

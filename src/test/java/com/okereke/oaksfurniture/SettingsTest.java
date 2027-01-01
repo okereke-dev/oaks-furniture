@@ -42,7 +42,17 @@ class SettingsTest {
             YamlConfiguration yaml = Bundled.yaml("config.yml");
             yaml.set(key, -1);
             InvalidConfigException error = assertThrows(InvalidConfigException.class, () -> Settings.parse(yaml));
-            assertTrue(error.problems().get(0).startsWith(key + " must be a number"), error.problems().toString());
+            assertTrue(error.problems().get(0).startsWith(key + " must be a "), error.problems().toString());
+        }
+    }
+
+    @Test
+    void rejectsFractionsWhereAWholeNumberIsNeeded() {
+        for (String key : new String[] {"collision-retry-ticks", "players.max-per-chunk"}) {
+            YamlConfiguration yaml = Bundled.yaml("config.yml");
+            yaml.set(key, 1.5);
+            InvalidConfigException error = assertThrows(InvalidConfigException.class, () -> Settings.parse(yaml));
+            assertTrue(error.problems().get(0).startsWith(key + " must be a whole number"), error.problems().toString());
         }
     }
 

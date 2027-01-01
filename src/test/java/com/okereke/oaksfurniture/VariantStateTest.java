@@ -2,6 +2,7 @@ package com.okereke.oaksfurniture;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -48,5 +49,36 @@ class VariantStateTest {
         VariantState loaded = VariantState.load(file);
         assertEquals("winter", loaded.resolve("lamp", "normal", 1_797_999_999_999L));
         assertEquals(1_798_000_000_001L, loaded.next(0));
+    }
+
+    @Test
+    void lastNumberSurvivesARestart() throws InvalidConfigurationException {
+        VariantState state = new VariantState();
+        assertEquals(5000, state.next(5000));
+        YamlConfiguration yaml = new YamlConfiguration();
+        yaml.loadFromString(state.save().saveToString());
+        assertEquals(5001, VariantState.load(yaml).next(0));
+    }
+
+    @Test
+    void emptyStateIsAccepted() {
+        assertEquals(1, VariantState.load(new YamlConfiguration()).next(0));
+    }
+
+    @Test
+    void damagedStateIsRejected() throws InvalidConfigurationException {
+        for (String text : new String[] {
+                "variants: broken",
+                "variants:\n  post: broken",
+                "variants:\n  post:\n    order: 5",
+                "variants:\n  post:\n    variant: snow",
+                "variants:\n  post:\n    variant: snow\n    order: 0",
+                "variants:\n  post:\n    variant: snow\n    order: 1.5",
+                "last: soon",
+                "last: -1"}) {
+            YamlConfiguration yaml = new YamlConfiguration();
+            yaml.loadFromString(text);
+            assertThrows(IllegalArgumentException.class, () -> VariantState.load(yaml), text);
+        }
     }
 }
