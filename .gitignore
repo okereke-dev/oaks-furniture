@@ -1,0 +1,8 @@
+build/
+build.*/
+target/
+logs/
+*.jar
+*.bak
+*.db
+.env*
